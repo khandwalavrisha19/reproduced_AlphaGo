@@ -20,11 +20,13 @@ def test_single_stone_capture():
     assert s2.board[str_to_move("B2", 5)] == EMPTY
 
 
-def test_group_capture_in_corner():
+def test_group_and_liberties():
+    # a 2x2 white block in the corner, fully enclosed by black
     s = setup(5, black=["C1", "C2", "A3", "B3"], white=["A1", "B1", "A2", "B2"])
-    # white group has no liberties except none... it's already dead? check liberties
     stones, libs = s.group(str_to_move("A1", 5))
-    assert len(stones) == 4 and libs == set()  # constructed position, sanity
+    assert len(stones) == 4 and libs == set()
+    stones, libs = s.group(str_to_move("C1", 5))
+    assert len(stones) == 2 and libs == {str_to_move("D1", 5), str_to_move("D2", 5), str_to_move("C3", 5)}
 
 
 def test_capture_removes_whole_group():

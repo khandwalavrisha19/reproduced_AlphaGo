@@ -1,0 +1,250 @@
+{
+  "checkpoints": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30
+  ],
+  "sims": 100,
+  "vs_random": {
+    "0": {
+      "games": 40,
+      "a_wins": 27,
+      "win_rate": 0.675,
+      "avg_moves": 75.45
+    },
+    "3": {
+      "games": 40,
+      "a_wins": 38,
+      "win_rate": 0.95,
+      "avg_moves": 60.75
+    },
+    "6": {
+      "games": 40,
+      "a_wins": 39,
+      "win_rate": 0.975,
+      "avg_moves": 64.0
+    },
+    "9": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 59.275
+    },
+    "12": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 62.2
+    },
+    "15": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 62.375
+    },
+    "18": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 60.65
+    },
+    "21": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 62.025
+    },
+    "24": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 68.1
+    },
+    "27": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 63.25
+    },
+    "30": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 69.9
+    }
+  },
+  "policy_vs_random": {
+    "0": {
+      "games": 40,
+      "a_wins": 10,
+      "win_rate": 0.25,
+      "avg_moves": 105.45
+    },
+    "3": {
+      "games": 40,
+      "a_wins": 20,
+      "win_rate": 0.5,
+      "avg_moves": 65.175
+    },
+    "6": {
+      "games": 40,
+      "a_wins": 21,
+      "win_rate": 0.525,
+      "avg_moves": 63.475
+    },
+    "9": {
+      "games": 40,
+      "a_wins": 34,
+      "win_rate": 0.85,
+      "avg_moves": 62.175
+    },
+    "12": {
+      "games": 40,
+      "a_wins": 38,
+      "win_rate": 0.95,
+      "avg_moves": 65.3
+    },
+    "15": {
+      "games": 40,
+      "a_wins": 37,
+      "win_rate": 0.925,
+      "avg_moves": 64.1
+    },
+    "18": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 59.975
+    },
+    "21": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 62.9
+    },
+    "24": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 66.775
+    },
+    "27": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 65.65
+    },
+    "30": {
+      "games": 40,
+      "a_wins": 40,
+      "win_rate": 1.0,
+      "avg_moves": 68.35
+    }
+  },
+  "vs_rollout": {
+    "0": {
+      "games": 20,
+      "a_wins": 1,
+      "win_rate": 0.05,
+      "avg_moves": 90.05
+    },
+    "3": {
+      "games": 20,
+      "a_wins": 9,
+      "win_rate": 0.45,
+      "avg_moves": 74.75
+    },
+    "6": {
+      "games": 20,
+      "a_wins": 8,
+      "win_rate": 0.4,
+      "avg_moves": 82.65
+    },
+    "9": {
+      "games": 20,
+      "a_wins": 13,
+      "win_rate": 0.65,
+      "avg_moves": 67.55
+    },
+    "12": {
+      "games": 20,
+      "a_wins": 17,
+      "win_rate": 0.85,
+      "avg_moves": 73.2
+    },
+    "15": {
+      "games": 20,
+      "a_wins": 18,
+      "win_rate": 0.9,
+      "avg_moves": 66.4
+    },
+    "18": {
+      "games": 20,
+      "a_wins": 18,
+      "win_rate": 0.9,
+      "avg_moves": 67.0
+    },
+    "21": {
+      "games": 20,
+      "a_wins": 20,
+      "win_rate": 1.0,
+      "avg_moves": 71.5
+    },
+    "24": {
+      "games": 20,
+      "a_wins": 19,
+      "win_rate": 0.95,
+      "avg_moves": 73.75
+    },
+    "27": {
+      "games": 20,
+      "a_wins": 20,
+      "win_rate": 1.0,
+      "avg_moves": 67.8
+    },
+    "30": {
+      "games": 20,
+      "a_wins": 20,
+      "win_rate": 1.0,
+      "avg_moves": 71.3
+    }
+  },
+  "rollout_sims": 200,
+  "round_robin": {
+    "games_per_pair": 20,
+    "opening_sampled_moves": 4,
+    "win_rates": {
+      "0-6": 0.05,
+      "0-12": 0.0,
+      "0-18": 0.0,
+      "0-24": 0.0,
+      "0-30": 0.0,
+      "6-12": 0.0,
+      "6-18": 0.05,
+      "6-24": 0.0,
+      "6-30": 0.0,
+      "12-18": 0.1,
+      "12-24": 0.1,
+      "12-30": 0.0,
+      "18-24": 0.1,
+      "18-30": 0.0,
+      "24-30": 0.35
+    },
+    "elo": {
+      "0": 0.0,
+      "6": 366.4,
+      "12": 740.6,
+      "18": 936.8,
+      "24": 1242.2,
+      "30": 1380.8
+    }
+  }
+}

@@ -36,13 +36,21 @@ class RolloutMCTSPlayer:
 class NetMCTSPlayer:
     """The trained network guiding MCTS (no exploration noise, greedy)."""
 
-    def __init__(self, net: PolicyValueNet, sims=100, name="net"):
+    def __init__(self, net: PolicyValueNet, sims=100, name="net",
+                 opening_moves=0, seed=0):
+        """opening_moves > 0: sample the first moves of the game in proportion
+        to visit counts (instead of greedy), so that repeated games between
+        the same two deterministic players are not all identical."""
         self.sims = sims
         self.name = name
+        self.opening_moves = opening_moves
+        self.rng = np.random.default_rng(seed)
         self.mcts = MCTS(NetEvaluator(net), c_puct=1.5)
 
     def move(self, state: GoState) -> int:
         root = self.mcts.run(Node(state), self.sims)
+        if state.move_count < self.opening_moves:
+            return int(self.rng.choice(root.legal, p=root.N / root.N.sum()))
         return int(root.legal[np.argmax(root.N)])
 
 

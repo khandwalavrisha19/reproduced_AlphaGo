@@ -33,7 +33,7 @@ def make_player(spec, seed):
         return RolloutMCTSPlayer(spec["sims"], seed)
     net = PolicyValueNet.load(spec["path"])
     if kind == "net":
-        return NetMCTSPlayer(net, spec["sims"])
+        return NetMCTSPlayer(net, spec["sims"], opening_moves=spec.get("opening", 0), seed=seed)
     if kind == "policy":
         return PolicyPlayer(net)
     raise ValueError(kind)
@@ -82,8 +82,10 @@ def main(argv=None):
     ap.add_argument("--games", type=int, default=40)
     ap.add_argument("--rollout-sims", type=int, default=200)
     ap.add_argument("--rollout-games", type=int, default=20)
-    ap.add_argument("--rr-games", type=int, default=10)
+    ap.add_argument("--rr-games", type=int, default=20)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--rollout-every", type=int, default=6)
+    ap.add_argument("--rr-every", type=int, default=6)
     ap.add_argument("--skip", default="", help="comma list of sections to skip")
     args = ap.parse_args(argv)
 
@@ -91,9 +93,10 @@ def main(argv=None):
     n, komi = cfg["n"], cfg["komi"]
     ck_dir = os.path.join(args.run, "checkpoints")
     its = sorted(int(f[5:9]) for f in os.listdir(ck_dir) if f.startswith("iter_"))
-    chosen = [i for i in its if i % args.every == 0]
-    if its[-1] not in chosen:
-        chosen.append(its[-1])
+    def pick(k):
+        c = [i for i in its if i % k == 0]
+        return c if its[-1] in c else c + [its[-1]]
+    chosen = pick(args.every)
     path = lambda i: os.path.join(ck_dir, f"iter_{i:04d}.npz")
     skip = set(args.skip.split(","))
     out_path = os.path.join(args.run, "eval.json")
@@ -119,21 +122,25 @@ def main(argv=None):
             out["vs_rollout"] = {}
             out["rollout_sims"] = args.rollout_sims
             roll = {"kind": "rollout", "sims": args.rollout_sims}
-            for i in chosen:
+            for i in pick(args.rollout_every):
                 out["vs_rollout"][i] = match(pool, {"kind": "net", "path": path(i), "sims": args.sims},
                                              roll, args.rollout_games, n, komi, seed=i + 900)
                 print("rollout", i, out["vs_rollout"][i]["win_rate"], flush=True)
                 save()
         if "rr" not in skip:
+            chosen = pick(args.rr_every)
             results, table = [], {}
             for a, b in itertools.combinations(range(len(chosen)), 2):
-                m = match(pool, {"kind": "net", "path": path(chosen[a]), "sims": args.sims},
-                          {"kind": "net", "path": path(chosen[b]), "sims": args.sims},
+                # sampled openings: two deterministic players would otherwise
+                # replay the same game every time they meet with the same colours
+                m = match(pool, {"kind": "net", "path": path(chosen[a]), "sims": args.sims, "opening": 4},
+                          {"kind": "net", "path": path(chosen[b]), "sims": args.sims, "opening": 4},
                           args.rr_games, n, komi, seed=a * 100 + b)
                 results.append((a, b, m["a_wins"], m["games"]))
                 table[f"{chosen[a]}-{chosen[b]}"] = m["win_rate"]
             elo = fit_elo(chosen, results)
-            out["round_robin"] = {"games_per_pair": args.rr_games, "win_rates": table,
+            out["round_robin"] = {"games_per_pair": args.rr_games, "opening_sampled_moves": 4,
+                                  "win_rates": table,
                                   "elo": {str(i): round(float(e), 1) for i, e in zip(chosen, elo)}}
             print("elo", out["round_robin"]["elo"], flush=True)
             save()
