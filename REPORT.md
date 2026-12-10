@@ -105,13 +105,13 @@ sample gets a random rotation or reflection of the board.
 
 ### 4.1 Training curves
 
-![losses](results/losses.png)
+![Figure 1. Training losses over 30 iterations](results/losses.png)
 
 Policy loss falls steadily from 3.24 to 2.26. For comparison, a uniform guess
 over 50 moves would score about 3.9. Value loss falls from 0.70 to 0.34. A
 value loss of 1.0 means the network has no idea who will win.
 
-![self-play statistics](results/selfplay_stats.png)
+![Figure 2. Self-play game length and black win rate](results/selfplay_stats.png)
 
 Games last about 60 moves throughout. In self-play, white (with 7.5 komi)
 wins most games. After the first iteration, black's win rate moves between 10% and 44% as the two
@@ -122,7 +122,7 @@ white is favoured.
 
 ### 4.2 Strength against fixed opponents
 
-![win rates](results/winrates.png)
+![Figure 3. Win rate of each checkpoint against fixed opponents](results/winrates.png)
 
 | Iteration | vs random (net + MCTS) | vs random (raw policy, no search) | vs rollout MCTS (200 sims) |
 |---|---|---|---|
@@ -152,7 +152,7 @@ Each match alternates colours. Three things stand out:
 
 ### 4.3 Improvement across checkpoints (Elo)
 
-![elo](results/elo.png)
+![Figure 4. Relative Elo of checkpoints](results/elo.png)
 
 Checkpoints 0, 6, 12, 18, 24 and 30 played a round-robin of 20 games per
 pair (net + MCTS, 100 simulations each, colours alternating). Each player
