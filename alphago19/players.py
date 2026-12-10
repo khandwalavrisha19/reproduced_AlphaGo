@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import os
 import shutil
 import subprocess
 
@@ -108,7 +109,8 @@ class GnuGo:
     """GNU Go through the Go Text Protocol (GTP)."""
 
     def __init__(self, level=1, komi=7.5):
-        exe = shutil.which("gnugo")
+        exe = shutil.which("gnugo") or next(
+            (p for p in ("/usr/games/gnugo", "/usr/bin/gnugo", "/usr/local/bin/gnugo") if os.path.exists(p)), None)
         if exe is None:
             raise RuntimeError("gnugo is not installed (apt-get install gnugo)")
         self.p = subprocess.Popen([exe, "--mode", "gtp", "--level", str(level), "--chinese-rules",
