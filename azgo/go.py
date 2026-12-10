@@ -68,7 +68,7 @@ class GoState:
         return self.n * self.n + 1
 
     def copy(self) -> "GoState":
-        s = GoState.__new__(GoState)
+        s = type(self).__new__(type(self))
         s.n = self.n
         s.board = self.board[:]
         s.to_play = self.to_play

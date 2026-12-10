@@ -76,3 +76,13 @@ This project was built with Claude (Anthropic) as a coding assistant, which
 fits the spirit of the reference project, whose stated goal is to study how
 far AI agents can automate this kind of research work. The design choices,
 experiments and results are described in REPORT.md.
+
+## 19×19 AlphaGo (GPU, Google Colab)
+
+`alphago19/` scales the project to the full 19×19 board and follows the
+original AlphaGo recipe (Silver et al., 2016): a supervised policy network
+trained on 9-dan games from the Fox Go server, a reinforcement-learning policy
+network trained by self-play, a value network, and MCTS combining them,
+evaluated against GNU Go. It needs PyTorch and a GPU: open
+[`AlphaGo19_Colab.ipynb`](https://colab.research.google.com/github/khandwalavrisha19/reproduced_AlphaGo/blob/main/AlphaGo19_Colab.ipynb)
+in Colab, choose a T4 GPU and *Run all* (about 7–8 hours, resumable).
