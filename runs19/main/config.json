@@ -1,0 +1,18 @@
+{
+  "games": 20000,
+  "test_games": 500,
+  "blocks": 6,
+  "ch": 128,
+  "sl_minutes": 180,
+  "rl_minutes": 60,
+  "rl_games": 64,
+  "vdata_minutes": 60,
+  "value_minutes": 30,
+  "h2h_games": 200,
+  "random_games": 50,
+  "gnugo_level": 1,
+  "gnugo_policy_games": 20,
+  "gnugo_mcts_games": 12,
+  "sims": 100,
+  "max_moves": 600
+}

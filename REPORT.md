@@ -1,4 +1,4 @@
-# Reproducing AlphaGo Zero at Small Scale
+# Reproducing AlphaGo
 
 **Extra-credit project, AMS 560 / CSE 542, Stony Brook University**  
 Vrisha Khandwala (118505677) · December 2026  
@@ -6,301 +6,266 @@ Code: https://github.com/khandwalavrisha19/reproduced_AlphaGo
 
 ## 1. Summary
 
-I reproduced the AlphaGo Zero training method, which learns Go from self-play
-with no human games, on a 7×7 board. Everything runs on a 2-core CPU, and the
-implementation is from scratch in Python and NumPy: Go rules, a residual
-policy-value network with hand-written backpropagation, PUCT Monte Carlo Tree
-Search, self-play, the training loop, and evaluation. No deep-learning
-framework is used.
+I reproduced the training pipeline of AlphaGo (Silver et al., 2016) on the
+**full 19×19 board**, with all four of its stages: a supervised-learning (SL)
+policy network trained on expert games, a reinforcement-learning (RL) policy
+network trained by self-play, a value network, and Monte Carlo Tree Search
+(MCTS) that combines them. It was trained in about 4.5 hours on one free
+Google Colab T4 GPU, plus about 1 hour of evaluation against the Go program
+**GNU Go**.
 
-Training took **82 minutes** (30 iterations, 3,000 self-play games). Results:
-
-| Opponent | Untrained network (iteration 0) | Final network (iteration 30) |
+| Result (19×19, komi 7.5) | This project | AlphaGo (2016) |
 |---|---|---|
-| Random player (net + MCTS, 40 games) | 68% | **100%** |
-| Random player (raw policy, **no search**, 40 games) | 25% | **100%** |
-| Classic MCTS with random playouts, 200 sims/move (20 games) | 5% | **100%** |
-| Relative Elo (round-robin between checkpoints) | 0 | **+1381** |
+| SL policy: expert moves predicted on held-out games | **50.2%** | 55.7% (raw features), 57.0% (all features) |
+| RL policy vs SL policy (200 games) | **58%** | 80% |
+| SL policy vs random player (50 games) | **100%** | n/a |
+| SL policy vs GNU Go level 1 (20 games) | **45%** | n/a |
+| RL policy vs GNU Go level 1 (20 games) | **70%** | 85% vs Pachi |
+| Full AlphaGo (MCTS, 100 sims) vs GNU Go level 1 (12 games) | **42%** | 99.8% vs other programs |
 
-The final model searches only 100 positions per move, half as many as the
-classic MCTS baseline, but wins every game against it. Its guidance comes from
-what the network learned by playing itself.
+Every stage improved the player as the paper describes, except the last.
+Self-play reinforcement learning raised the win rate against GNU Go from 45%
+to 70%. Adding tree search did not help, because the value network had far
+less training data than DeepMind's; Section 3.6 analyses why.
+
+Before the 19×19 run, I built a smaller AlphaGo Zero-style reproduction on a
+7×7 board on a CPU (Section 4). The professor asked for the regular 19×19
+scale, which is what Section 3 delivers.
 
 ## 2. Background
 
-AlphaGo (Silver et al., 2016) combined a policy network trained on expert human
-games, reinforcement learning, a value network and Monte Carlo Tree Search.
-AlphaGo Zero (Silver et al., 2017) removed the human data. A single network
-with two heads is trained only from self-play: MCTS guided by the network
-plays games against itself, and the network is then trained to predict
+**AlphaGo (2016)** was the first program to beat a professional Go player on a
+full board. Go has about 250 legal moves per turn and roughly 10¹⁷⁰ positions,
+so brute-force search, which worked for chess, is hopeless. AlphaGo made search
+feasible with two neural networks:
 
-* the **search's move distribution** (MCTS visit counts), which is a better
-  policy than the raw network, and
-* the **game result**, from the point of view of the player to move.
+* a **policy network** that suggests which moves are worth considering, and
+* a **value network** that estimates who is winning, so the search does not
+  have to play every line to the end.
 
-A better network gives a better search, which gives better training targets.
-AlphaZero (2018) generalised the same loop to chess and shogi.
+It trained them in stages: imitate human experts (SL), improve by playing
+against itself (RL), learn to evaluate positions from self-play games (value
+network), and finally combine everything in MCTS.
 
-My professor pointed me to Eric Jang's recent reproduction
-([autogo](https://github.com/ericjang/autogo) and his
-[interview with Dwarkesh Patel](https://www.dwarkesh.com/p/eric-jang)). I
-followed several of his practical recommendations:
+**AlphaGo Zero (2017)** later removed the human data and trained one
+two-headed network purely from self-play. Section 4's 7×7 study follows that
+later method. The 19×19 replication follows the original AlphaGo, which is
+also the route taken by Eric Jang's reproduction
+([autogo](https://github.com/ericjang/autogo)), the reference the professor
+gave. Jang recommends starting from expert data so the model begins "as close
+to success as possible".
 
-* Use **Tromp-Taylor area scoring**, which is exact and easy for a computer to
-  evaluate.
-* Encode the board as **stone/empty planes** and use a **ResNet**, which worked
-  better than transformers for him at small compute.
-* Use **one network with a policy head and a value head**.
-* **Test the rules engine first**, before adding search.
-* Play games **to the end** (no resignation), so the value head sees grounded
-  final outcomes.
+## 3. AlphaGo on the full 19×19 board
 
-His setup used a cluster of GPU workers. I scaled the problem down to fit one
-week and a laptop-class CPU.
+### 3.1 Pipeline
 
-## 3. What I built
-
-| File | What it does |
-|---|---|
-| `azgo/go.py` | Go rules for any board size: captures, suicide forbidden, simple ko, end after two passes, Tromp-Taylor scoring, komi |
-| `azgo/net.py` | Policy-value ResNet in NumPy: forward pass, hand-written backward pass, Adam, L2, 8-fold board symmetries |
-| `azgo/mcts.py` | PUCT MCTS (selection, expansion, network evaluation, backup), Dirichlet noise at the root, exact values at finished games |
-| `azgo/selfplay.py` | Self-play games producing (position, visit distribution, result) examples, with subtree reuse between moves |
-| `azgo/train.py` | The loop: parallel self-play → train on a sliding window of recent games → checkpoint. Resumable |
-| `azgo/evaluate.py` | Matches against baselines, round-robin between checkpoints, Bradley-Terry Elo fit |
-| `azgo/play.py` | Play against a checkpoint in the terminal |
-| `tests/` | 23 unit tests: captures, ko, suicide, scoring, invariants over random games, a **finite-difference gradient check** of the whole network, MCTS behaviour, Elo fit |
-
-### Scaled-down design
-
-| | AlphaGo Zero | This project |
+| Stage | AlphaGo (DeepMind) | This replication |
 |---|---|---|
-| Board | 19×19 | 7×7, komi 7.5 |
-| Network | 20–40 residual blocks × 256 filters, batch norm | 3 residual blocks × 32 filters, no batch norm, about 65,000 parameters |
-| Input | 17 planes (8 past positions) | 4 planes: own stones, opponent stones, empty, colour to move |
-| MCTS | 1,600 simulations per move | 100 simulations per move |
-| Self-play | about 29 million games | 3,000 games (100 per iteration × 30) |
-| Hardware | many TPUs, about 40 days | 2 CPU cores, 82 minutes |
+| Expert data | 30M positions from 160k KGS games (6–9 dan) | 3.96M positions from 20,500 Fox Go server games (9 dan) |
+| 1. SL policy | 13-layer CNN, 192 filters, 48 input features, ~3 weeks on 50 GPUs | 6-block ResNet, 128 filters, 8 input features, 3 hours on 1 T4 |
+| 2. RL policy | REINFORCE vs a pool of earlier versions, 10,000 batches of 128 games | Same method, 63 batches of 64 games (4,032 games), 1 hour |
+| 3. Value data | 30M positions, one per self-play game | 20,731 self-play positions + 39,986 expert positions, 1 hour |
+| 4. Value network | Regression to the game result | Same, 30 minutes |
+| Search | Asynchronous MCTS, SL priors, value net mixed with fast rollouts | MCTS (PUCT), SL priors, value net only, 100 simulations per move |
+| Opponents | Professional Fan Hui; programs Crazy Stone, Zen, Pachi, Fuego, GNU Go | GNU Go 3.8, level 1; own networks |
 
-**Network.** Stem 3×3 convolution with 32 filters, then 3 residual blocks
-(conv → ReLU → conv, add the skip connection, ReLU). The policy head is a 1×1
-convolution to 2 channels and a dense layer to 50 logits (49 points plus pass).
-The value head is a 1×1 convolution to 1 channel, dense 64 with ReLU, then
-dense 1 with tanh.
-Loss = cross-entropy(π_MCTS, p) + (z − v)² + 10⁻⁴‖W‖².
+**Data.** The expert games come from the Fox Go server dataset
+(github.com/featurecat/go-dataset, 9-dan games). Handicap games and games
+without a clear result were skipped. I used 20,000 games for training and kept
+500 separate games as a test set, so accuracy is measured on games the network
+never saw.
 
-**MCTS.** A move is selected by maximising Q(s,a) + U(s,a), where
-U = c·P(s,a)·√ΣN / (1 + N(s,a)) and c = 1.5. Leaves are evaluated by the
-network. Finished games are scored exactly, which keeps the search grounded
-near the end of the game. Self-play adds Dirichlet(0.3) noise to the root
-priors (weight 0.25), samples moves in proportion to visit counts for the
-first 8 moves, and then plays the most-visited move.
+**Networks** (PyTorch, `alphago19/nets.py`). The input is 8 planes of 19×19:
+own stones, opponent stones, empty points, the last three moves, the colour to
+move, and a constant plane that lets convolutions see the board edge. The
+trunk is a 3×3 convolution and 6 residual blocks of 128 filters with batch
+norm. The policy head outputs 362 logits (361 points plus pass). The value
+network has the same trunk, initialised from the SL network, and a head
+ending in tanh. Training randomly rotates or reflects each batch (8 board
+symmetries).
 
-**Training.** Each iteration plays 100 self-play games on 2 processes. The
-network is then trained for 400 Adam steps (batch 128, learning rate 2·10⁻³)
-on the positions from the last 6 iterations, about 35,000 positions. Each
-sample gets a random rotation or reflection of the board.
+**Rules.** Tromp-Taylor area scoring with komi 7.5 and simple ko. The networks
+are never allowed to fill their own single-point eyes, and pass only when no
+other move is left. This standard rule for Go bots makes self-play games run
+to a scored end.
 
-## 4. Results
+### 3.2 Stage 1: SL policy network
 
-### 4.1 Training curves
+SGD with Nesterov momentum, batch 256 and mixed precision. The learning rate
+was 0.02, dropping to 0.002 at 60% of the budget and 0.0002 at 85%. In 180
+minutes the network took 114,982 steps, about 29 million samples or 7.6 passes
+over the training positions.
 
-![Figure 1. Training losses over 30 iterations](results/losses.png)
+![Figure 1. SL policy network: accuracy on held-out expert games and training loss](results19/sl_training.png)
 
-Policy loss falls steadily from 3.24 to 2.26. For comparison, a uniform guess
-over 50 moves would score about 3.9. Value loss falls from 0.70 to 0.34. A
-value loss of 1.0 means the network has no idea who will win.
+Accuracy on the 500 held-out games rose from 36.2% after 5 minutes to
+**50.2%** after 3 hours. The step at about 110 minutes is the first
+learning-rate drop. AlphaGo's much larger network reached 55.7% using only raw
+board features, close to the 8 planes used here, and 57.0% with 48
+hand-crafted features.
 
-![Figure 2. Self-play game length and black win rate](results/selfplay_stats.png)
+### 3.3 Stage 2: RL policy network (self-play)
 
-Games last about 60 moves throughout. In self-play, white (with 7.5 komi)
-wins most games. After the first iteration, black's win rate moves between 10% and 44% as the two
-sides' strategies change. On 7×7, perfect play is reported to win for black
-by 9 points, so 7.5 komi theoretically favours black. Weak players can't
-convert the first-move advantage that precisely, though, so at this level
-white is favoured.
+As in AlphaGo, the RL network starts as a copy of the SL network and plays
+batches of 64 games against an opponent chosen at random from a pool of its
+own earlier versions; a new version joins the pool every 10 batches. After
+each batch it is updated with REINFORCE: moves from won games are made more
+likely and moves from lost games less likely (gradient of z·log p, summed over
+moves and averaged over games; SGD, learning rate 0.01).
 
-### 4.2 Strength against fixed opponents
+![Figure 2. RL policy network: win rate against its pool of earlier versions](results19/rl_training.png)
 
-![Figure 3. Win rate of each checkpoint against fixed opponents](results/winrates.png)
+The win rate against the pool rose from about 54% in the first 10 batches to
+about 60–65% in the later ones. In head-to-head play the final RL network beat
+the SL network in **116 of 200 games (58%)**. Its accuracy at predicting expert
+moves fell slightly, from 50.2% to 49.6%. This matches the paper: RL optimises
+for winning, not for imitating humans.
 
-| Iteration | vs random (net + MCTS) | vs random (raw policy, no search) | vs rollout MCTS (200 sims) |
-|---|---|---|---|
-| 0 | 68% | 25% | 5% |
-| 3 | 95% | 50% | 45% |
-| 6 | 98% | 52% | 40% |
-| 9 | 100% | 85% | 65% |
-| 12 | 100% | 95% | 85% |
-| 15 | 100% | 92% | 90% |
-| 18 | 100% | 100% | 90% |
-| 21 | 100% | 100% | 100% |
-| 24 | 100% | 100% | 95% |
-| 27 | 100% | 100% | 100% |
-| 30 | 100% | 100% | 100% |
+### 3.4 Stages 3 and 4: value network
 
-Each match alternates colours. Three things stand out:
+Value data followed AlphaGo's recipe. For each game, a move number U was drawn
+at random from 1–300. The SL policy played the first U moves, one random legal
+move followed, and the RL policy finished the game. Positions after the random
+move were labelled with the winner. To get more data in the time available, I
+kept up to three positions per game, spaced 60 moves apart, giving 20,731
+positions. Two positions from each expert training game were added, giving
+39,986 more.
 
-1. **The network alone learns to play.** With no search at all, the raw
-   policy goes from 25% to 100% against a random player. It has learned to
-   predict what its own search would do.
-2. **Learning beats brute-force search.** Classic MCTS estimates each position
-   by playing random games to the end. With twice as many simulations per
-   move, it beats the untrained network 95% of the time, and loses every game
-   to the network after 30 iterations.
-3. **Even the untrained network wins 68% against random**, because MCTS with
-   exact end-of-game scoring is already a weak player. Training adds the rest.
+![Figure 3. Value network: mean squared error predicting the winner](results19/value_training.png)
 
-### 4.3 Improvement across checkpoints (Elo)
+The value network predicts the eventual winner on held-out positions about
+**61–62%** of the time. Its test error stayed around 0.90–0.96 (1.0 means no
+information), while its training error kept falling. In other words, it
+started to overfit. It learned something, but much less than the policy
+networks.
 
-![Figure 4. Relative Elo of checkpoints](results/elo.png)
+### 3.5 Matches
 
-Checkpoints 0, 6, 12, 18, 24 and 30 played a round-robin of 20 games per
-pair (net + MCTS, 100 simulations each, colours alternating). Each player
-samples its first 4 moves in proportion to its MCTS visit counts and then
-plays greedily, so the games differ from one another (see Section 5.2). I
-fitted Bradley-Terry ratings, which is the Elo model, with iteration 0 fixed
-at 0:
+![Figure 4. Match results on 19×19](results19/match_results.png)
 
-| Iteration | 0 | 6 | 12 | 18 | 24 | 30 |
-|---|---|---|---|---|---|---|
-| Elo | 0 | 366 | 741 | 937 | 1242 | 1381 |
+| Match | Games | Wins | Win rate | Notes |
+|---|---|---|---|---|
+| SL policy vs random | 50 | 50 | 100% | random player never fills its own eyes |
+| RL policy vs SL policy | 200 | 116 | 58% | both sample moves from their policy |
+| SL policy vs GNU Go level 1 | 20 | 9 | 45% | 6 wins by GNU Go resigning |
+| RL policy vs GNU Go level 1 | 20 | 14 | **70%** | 13 wins by GNU Go resigning; 8/10 as black, 6/10 as white |
+| AlphaGo (MCTS) vs GNU Go level 1 | 12 | 5 | 42% | all 5 wins by GNU Go resigning; ~3 minutes per game |
 
-Win rate of the row checkpoint against the column checkpoint (20 games per pair):
+Against GNU Go, the policy networks play greedily (the most likely move).
+Games are scored by GNU Go's Chinese-rules count, which judges dead stones, or
+end when GNU Go resigns. Colours alternate. Sample games are saved as SGF
+files in `runs19/main/` and can be replayed in any Go viewer. With 12–20 games
+per match, each win rate is uncertain by roughly ±10–15 percentage points.
 
-| | 0 | 6 | 12 | 18 | 24 | 30 |
-|---|---|---|---|---|---|---|
-| **0** | – | 5% | 0% | 0% | 0% | 0% |
-| **6** | 95% | – | 0% | 5% | 0% | 0% |
-| **12** | 100% | 100% | – | 10% | 10% | 0% |
-| **18** | 100% | 95% | 90% | – | 10% | 0% |
-| **24** | 100% | 100% | 90% | 90% | – | 35% |
-| **30** | 100% | 100% | 100% | 100% | 65% | – |
+### 3.6 Why search did not help, and what would fix it
 
-Every later checkpoint beats every earlier one, so the model kept improving
-through all 30 iterations without plateauing. Gaps between nearby checkpoints
-are the most informative: iteration 30 beats iteration 24 in 65% of games.
-Most other pairs are lopsided (90–100%), which makes their exact Elo
-differences uncertain (roughly ±100–200 Elo). The overall ranking is clear.
+In AlphaGo, MCTS made the program far stronger than its networks alone. Here
+it did not: 42% against GNU Go, below the 70% of the RL network alone. The
+evidence points to three causes.
 
-### 4.4 Sample game
+1. **A weak value network.** MCTS trusts the value network at every leaf. Ours
+   picks the winner only about 61% of the time. AlphaGo trained it on 30 million
+   positions, each from a different game, because positions from the same game
+   are near-copies and cause overfitting. That is the same overfitting visible
+   in Figure 3. Ours had about 61,000 positions.
+2. **Noisy labels.** Self-play games under the no-eye-filling rule were very
+   long, averaging about 690 moves against a cap of 722. Many were scored at
+   the cap on an unsettled board, so some "who won" labels are wrong.
+3. **Weaker priors and a short search.** As in AlphaGo, the search took its
+   priors from the SL network, which beats GNU Go only 45% of the time, not
+   from the RL network (70%). It ran 100 simulations per move without
+   AlphaGo's fast rollouts, which partly corrected value-network errors.
 
-The final model (black) against rollout MCTS (white, 200 simulations), from
-`results/sample_game.txt`:
+The fix is more value data from distinct games, with a resignation or move-cap
+rule that produces settled final positions. That is compute, not code: the
+value-data stage is the one to run for longer.
 
-```
-D4 E6 D5 B4 C4 C3 D3 D6 B5 E3 E4 C6 B6 F5 C5 A4 E2 C7 F3 D2 C2 B7 B3 G5 E5 C1 F6 A7 D1 G2 F4 G3 G4 D7 G6 B2 C3 A5 A6 E7 A3 F7 B1 A5 F2 F5 G5 A4 A2 E1 F1 pass B4 A5 A4 pass G7 A7 E6 B7 C7 A7 C6 D7 D6 F7 E7 pass E3 pass B7 pass G1 G3 B2 pass G2 pass D7 pass A5 pass pass
-   A B C D E F G
- 7 . X X X X . X
- 6 X X X X X X X
- 5 X X X X X . X
- 4 X X X X X X X
- 3 X X X X X X .
- 2 X X X . X X X
- 1 . X . X . X X
-black 49 white 0 +7.5 -> black wins by 41.5
-```
+### 3.7 Compute and engineering notes
 
-Black captures everything. The end of this game also shows a weakness. Once
-the game is decided, the model fills some of its own eyes (B2, G2), which
-would be a serious mistake against a strong opponent. Under Tromp-Taylor
-scoring, filling your own eye costs nothing when the opponent has no stones
-left, so self-play never punishes it. This matches the life-and-death
-weakness that Jang reports for his model trained with Tromp-Taylor rules.
+* **Time per stage on a T4:** data preparation 2.5 minutes, SL policy 180
+  minutes, RL 60, value data 60, value network 30, evaluation about 60.
+* **Free Colab limits.** The GPU allowance ran out after about 4 hours of the
+  first session. Every stage saves checkpoints to Google Drive and resumes, so
+  the run continued on another account from the saved SL network and RL
+  progress. No training was repeated.
+* **A quick end-to-end test** (`--smoke`, about 10 minutes at tiny size) runs
+  every stage before the long run. It caught a setup problem early: GNU Go is
+  installed in `/usr/games` on Colab, which is not on the search path.
 
-## 5. What went wrong
+## 4. Earlier study: AlphaGo Zero on 7×7 (CPU)
 
-### 5.1 The "dead head" bug
+Before scaling up, I reproduced the AlphaGo Zero method (one two-headed
+network, pure self-play, no human games) on a 7×7 board, written from scratch
+in NumPy with hand-written backpropagation, on a 2-core CPU. Training took 82
+minutes (30 iterations, 3,000 self-play games, 100 MCTS simulations per move).
 
-My first training run learned nothing. After 4 iterations the value loss was
-still exactly 1.000 and the policy loss was near uniform (3.84):
-
-| Iteration | Policy loss | Value loss |
+| Opponent | Iteration 0 | Iteration 30 |
 |---|---|---|
-| 1 | 3.886 | 1.0002 |
-| 2 | 3.854 | 1.0002 |
-| 3 | 3.844 | 1.0001 |
-| 4 | 3.843 | 1.0001 |
+| Random player (net + MCTS, 40 games) | 68% | **100%** |
+| Random player (raw policy, no search, 40 games) | 25% | **100%** |
+| Classic MCTS with random playouts, 200 sims/move (20 games) | 5% | **100%** |
+| Relative Elo (round-robin between checkpoints) | 0 | **+1381** |
 
-I printed the activations and found that the ReLU after the 1×1 head
-convolutions was outputting **zero for 100% of positions**, in both heads.
-With only 1 channel (value) or 2 channels (policy), one bad early update can
-push every pre-activation below zero. After that, no gradient flows back, and
-the heads are cut off from the trunk for good. The network could only learn
-constant biases. The gradient check didn't catch this, because the gradients
-were correct; they were just zero.
+![Figure 5. 7×7: win rate of each checkpoint against fixed opponents](results/winrates.png)
 
-**Fix:** I made those two 1×1 convolutions linear, which is safe because a
-nonlinearity follows in the value head and the policy head ends in softmax.
-I also added a regression test (`test_heads_are_alive_and_learn_value`) that
-trains briefly and requires the value output to vary and fit a simple target.
-After the fix, value loss fell to 0.70 after the first iteration and to 0.41
-by the third. The logs of the failed run are kept in `runs/failed_dead_heads/`.
+Every later checkpoint beat every earlier one in a round-robin of 20 games per
+pair. Two bugs found along the way are worth recording:
 
-Lesson: watch the loss curve from the very first iteration. A loss that sits
-exactly at its "knows nothing" value (1.0 for this value loss) means a broken
-pipeline, not slow learning.
+* **Dead output heads.** In the first run, the value loss sat at exactly 1.000.
+  The ReLU after each 1- or 2-channel output convolution was outputting zero
+  for every position, so no gradient reached the heads. Making those
+  convolutions linear fixed it, and a regression test now guards against it.
+  Lesson: a loss stuck at its "knows nothing" value means a broken pipeline,
+  not slow learning.
+* **Identical evaluation games.** Greedy players with no noise are
+  deterministic, so "20 games" between two checkpoints were really 2 games
+  repeated. Sampling the first 4 moves of each game fixed it.
 
-### 5.2 Identical games in the round-robin
+Full 7×7 details, figures and logs are in `runs/` and `results/`.
 
-My first round-robin gave only 0%, 50% and 100% win rates. The reason: with
-no exploration noise and a greedy move choice, net-vs-net games are
-**deterministic**. The "20 games" between two checkpoints were really 2
-different games (one per colour), each repeated 10 times. Games against the
-random player and the rollout baseline weren't affected, because those
-opponents are random. I fixed it by having both players sample their first 4
-moves from the MCTS visit distribution, which is a common way to get varied
-openings. The numbers in Section 4.3 come from the fixed version.
+## 5. Limitations
 
-## 6. Limitations and differences from AlphaGo
+* **Compute.** About 4.5 hours of training on one T4, against DeepMind's weeks on many
+  GPUs. The networks are smaller, the RL stage played about 4,000 games instead
+  of over a million, and the value network had about 0.2% of AlphaGo's data.
+* **Simplifications.** 8 input planes instead of 48 hand-crafted features. No
+  fast rollout policy. Simple ko instead of superko. The no-eye-filling rule.
+* **Opponent strength.** GNU Go at level 1 is a weak amateur. AlphaGo's
+  opponents were professional players and strong programs.
+* **Sample sizes.** 12–20 games per GNU Go match; the win rates are estimates.
 
-* **Board size and scale.** 7×7 with a 65k-parameter network. The code runs on
-  any size (`--n 9`), but 9×9 would need roughly 10× more compute for similar
-  progress.
-* **No supervised start.** The original AlphaGo, and Jang, initialise from
-  expert human games. I used the AlphaGo Zero approach (pure self-play),
-  because there is no expert data for 7×7.
-* **Simple ko only,** not positional superko. Rare long cycles are cut off by a
-  move limit of 147.
-* **No batch norm and no history planes.** These were simplified to keep the
-  hand-written backward pass short.
-* **Evaluation is against weak baselines.** I couldn't install GNU Go or
-  KataGo here (no package installs), so the strongest fixed opponent is pure
-  MCTS. With 20–40 games per match, each win rate has an uncertainty of about
-  ±10–15 percentage points.
-* **Tromp-Taylor artefacts.** As in Jang's model, the model doesn't fully
-  understand eyes and life and death, because the scoring rule doesn't
-  punish some unsound moves in self-play.
+**What I would do with more compute:** longer value-data generation with one
+position per game (the clear bottleneck), more RL iterations, a larger network
+for the SL stage, and evaluation at higher GNU Go levels.
 
-**Next steps:** train on 9×9 with a GPU (a PyTorch port of `net.py`), add
-batch norm and history planes, add playout-cap randomisation (KataGo) to make
-self-play cheaper, and evaluate against GNU Go.
+## 6. Reproducing
 
-## 7. Reproducing
+19×19 (GPU): open `AlphaGo19_Colab.ipynb` in Google Colab, choose a T4 GPU and
+*Run all* (about 7 hours, resumable). The same pipeline from a shell:
 
 ```bash
-pip install numpy matplotlib pytest
-python -m pytest -q tests/
-python -m azgo.train --run runs/main --iterations 30         # about 82 min on 2 CPU cores
-python -m azgo.evaluate --run runs/main --every 3            # about 1 h
-python scripts/make_plots.py --run runs/main --out results
+python -m alphago19.run --smoke --out runs19/smoke --data /path/to/sgf   # 10-minute test
+python -m alphago19.run --out runs19/main --data /path/to/sgf            # full run
 ```
 
-All checkpoints (`runs/main/checkpoints/`), the training log and the evaluation
-results (`runs/main/eval.json`) are in the repository.
+7×7 (CPU): `python -m azgo.train --run runs/main --iterations 30`, then
+`python -m azgo.evaluate --run runs/main`. Tests: `python -m pytest -q tests/`
+(28 tests, including a finite-difference gradient check). Trained networks,
+logs and evaluation results for both parts are in `runs19/main/` and `runs/main/`.
 
-## 8. Use of AI tools
+## 7. Use of AI tools
 
 I built this project with Claude (Anthropic) as an AI coding assistant. That
 fits the reference project: Jang's stated aim was to study how far AI agents
 can automate the work of an AI researcher, and he used LLMs to write much of
-his implementation. Claude wrote the code and ran the experiments under my
-direction. I reviewed the design, results and report.
+his implementation. Claude wrote the code under my direction; I ran the 19×19
+training on Google Colab, and reviewed the design, results and report.
 
 ## References
 
 1. D. Silver et al., "Mastering the game of Go with deep neural networks and tree search," *Nature*, 2016.
 2. D. Silver et al., "Mastering the game of Go without human knowledge," *Nature*, 2017.
-3. D. Silver et al., "A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play," *Science*, 2018.
-4. E. Jang, *autogo*, https://github.com/ericjang/autogo
-5. D. Patel, interview with Eric Jang, https://www.dwarkesh.com/p/eric-jang
-6. D. J. Wu, "Accelerating Self-Play Learning in Go" (KataGo), 2019.
+3. E. Jang, *autogo*, https://github.com/ericjang/autogo
+4. D. Patel, interview with Eric Jang, https://www.dwarkesh.com/p/eric-jang
+5. Fox Go server game records, https://github.com/featurecat/go-dataset
+6. GNU Go 3.8, https://www.gnu.org/software/gnugo/

@@ -1,0 +1,460 @@
+{
+  "accuracy": {
+    "sl_policy": 0.50165,
+    "rl_policy": 0.496
+  },
+  "rl_vs_sl": {
+    "a": "RL policy",
+    "b": "SL policy",
+    "games": 200,
+    "a_wins": 116,
+    "a_win_rate": 0.58,
+    "avg_moves": 721.085
+  },
+  "sl_vs_random": {
+    "games": 50,
+    "wins": 50,
+    "win_rate": 1.0
+  },
+  "sl_vs_gnugo": {
+    "opponent": "GNU Go level 1",
+    "games": 20,
+    "wins": 9,
+    "win_rate": 0.45,
+    "details": [
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+24.5",
+        "moves": 369,
+        "seconds": 24
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+21.5",
+        "moves": 404,
+        "seconds": 28
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+96.5",
+        "moves": 391,
+        "seconds": 30
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 150,
+        "seconds": 20
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+368.5",
+        "moves": 511,
+        "seconds": 38
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 130,
+        "seconds": 12
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+188.5",
+        "moves": 483,
+        "seconds": 28
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 170,
+        "seconds": 20
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+28.5",
+        "moves": 349,
+        "seconds": 20
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "score",
+        "result": "W+12.5",
+        "moves": 300,
+        "seconds": 24
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+368.5",
+        "moves": 511,
+        "seconds": 38
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+19.5",
+        "moves": 346,
+        "seconds": 30
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 163,
+        "seconds": 18
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "score",
+        "result": "W+14.5",
+        "moves": 288,
+        "seconds": 25
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "score",
+        "result": "B+5.5",
+        "moves": 233,
+        "seconds": 21
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 222,
+        "seconds": 17
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+64.5",
+        "moves": 417,
+        "seconds": 26
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 180,
+        "seconds": 16
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+14.5",
+        "moves": 285,
+        "seconds": 22
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+41.5",
+        "moves": 382,
+        "seconds": 29
+      }
+    ]
+  },
+  "rl_vs_gnugo": {
+    "opponent": "GNU Go level 1",
+    "games": 20,
+    "wins": 14,
+    "win_rate": 0.7,
+    "details": [
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+16.5",
+        "moves": 371,
+        "seconds": 26
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 156,
+        "seconds": 17
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 125,
+        "seconds": 16
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+69.5",
+        "moves": 436,
+        "seconds": 28
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 173,
+        "seconds": 22
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 218,
+        "seconds": 22
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 189,
+        "seconds": 17
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 232,
+        "seconds": 23
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 197,
+        "seconds": 23
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+17.5",
+        "moves": 392,
+        "seconds": 32
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 197,
+        "seconds": 22
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+49.5",
+        "moves": 368,
+        "seconds": 28
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "score",
+        "result": "B+17.5",
+        "moves": 305,
+        "seconds": 22
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+129.5",
+        "moves": 382,
+        "seconds": 28
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 139,
+        "seconds": 13
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 190,
+        "seconds": 22
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 121,
+        "seconds": 14
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 212,
+        "seconds": 24
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+40.5",
+        "moves": 317,
+        "seconds": 24
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 198,
+        "seconds": 16
+      }
+    ]
+  },
+  "alphago_vs_gnugo": {
+    "opponent": "GNU Go level 1",
+    "games": 12,
+    "wins": 5,
+    "win_rate": 0.4166666666666667,
+    "details": [
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+6.5",
+        "moves": 299,
+        "seconds": 173
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 164,
+        "seconds": 100
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "move limit",
+        "result": "W+2.5",
+        "moves": 600,
+        "seconds": 337
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+353.5",
+        "moves": 504,
+        "seconds": 300
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 139,
+        "seconds": 88
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 150,
+        "seconds": 93
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+48.5",
+        "moves": 379,
+        "seconds": 223
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+115.5",
+        "moves": 444,
+        "seconds": 254
+      },
+      {
+        "colour": "black",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 171,
+        "seconds": 108
+      },
+      {
+        "colour": "white",
+        "won": true,
+        "ended": "gnugo resigned",
+        "result": "",
+        "moves": 132,
+        "seconds": 81
+      },
+      {
+        "colour": "black",
+        "won": false,
+        "ended": "score",
+        "result": "W+224.5",
+        "moves": 491,
+        "seconds": 278
+      },
+      {
+        "colour": "white",
+        "won": false,
+        "ended": "score",
+        "result": "B+21.5",
+        "moves": 318,
+        "seconds": 181
+      }
+    ],
+    "sims": 100
+  }
+}

@@ -1,0 +1,443 @@
+[
+ {
+  "iteration": 1,
+  "minutes": 1.0,
+  "win_rate_vs_pool": 0.421875,
+  "pool_size": 1,
+  "avg_moves": 699.6875
+ },
+ {
+  "iteration": 2,
+  "minutes": 1.9,
+  "win_rate_vs_pool": 0.484375,
+  "pool_size": 1,
+  "avg_moves": 691.140625
+ },
+ {
+  "iteration": 3,
+  "minutes": 2.8,
+  "win_rate_vs_pool": 0.578125,
+  "pool_size": 1,
+  "avg_moves": 696.140625
+ },
+ {
+  "iteration": 4,
+  "minutes": 3.8,
+  "win_rate_vs_pool": 0.578125,
+  "pool_size": 1,
+  "avg_moves": 690.734375
+ },
+ {
+  "iteration": 5,
+  "minutes": 4.8,
+  "win_rate_vs_pool": 0.5,
+  "pool_size": 1,
+  "avg_moves": 687.28125
+ },
+ {
+  "iteration": 6,
+  "minutes": 5.7,
+  "win_rate_vs_pool": 0.515625,
+  "pool_size": 1,
+  "avg_moves": 677.859375
+ },
+ {
+  "iteration": 7,
+  "minutes": 6.7,
+  "win_rate_vs_pool": 0.671875,
+  "pool_size": 1,
+  "avg_moves": 710.53125
+ },
+ {
+  "iteration": 8,
+  "minutes": 7.7,
+  "win_rate_vs_pool": 0.609375,
+  "pool_size": 1,
+  "avg_moves": 669.25
+ },
+ {
+  "iteration": 9,
+  "minutes": 8.6,
+  "win_rate_vs_pool": 0.515625,
+  "pool_size": 1,
+  "avg_moves": 669.375
+ },
+ {
+  "iteration": 10,
+  "minutes": 9.6,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 1,
+  "avg_moves": 686.09375
+ },
+ {
+  "iteration": 11,
+  "minutes": 10.6,
+  "win_rate_vs_pool": 0.40625,
+  "pool_size": 2,
+  "avg_moves": 665.359375
+ },
+ {
+  "iteration": 12,
+  "minutes": 11.6,
+  "win_rate_vs_pool": 0.59375,
+  "pool_size": 2,
+  "avg_moves": 705.78125
+ },
+ {
+  "iteration": 13,
+  "minutes": 12.6,
+  "win_rate_vs_pool": 0.6875,
+  "pool_size": 2,
+  "avg_moves": 694.765625
+ },
+ {
+  "iteration": 14,
+  "minutes": 13.6,
+  "win_rate_vs_pool": 0.59375,
+  "pool_size": 2,
+  "avg_moves": 698.296875
+ },
+ {
+  "iteration": 15,
+  "minutes": 14.6,
+  "win_rate_vs_pool": 0.390625,
+  "pool_size": 2,
+  "avg_moves": 694.59375
+ },
+ {
+  "iteration": 16,
+  "minutes": 15.6,
+  "win_rate_vs_pool": 0.578125,
+  "pool_size": 2,
+  "avg_moves": 683.515625
+ },
+ {
+  "iteration": 17,
+  "minutes": 16.6,
+  "win_rate_vs_pool": 0.546875,
+  "pool_size": 2,
+  "avg_moves": 680.28125
+ },
+ {
+  "iteration": 18,
+  "minutes": 17.6,
+  "win_rate_vs_pool": 0.59375,
+  "pool_size": 2,
+  "avg_moves": 707.4375
+ },
+ {
+  "iteration": 19,
+  "minutes": 18.5,
+  "win_rate_vs_pool": 0.609375,
+  "pool_size": 2,
+  "avg_moves": 701.078125
+ },
+ {
+  "iteration": 20,
+  "minutes": 19.5,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 2,
+  "avg_moves": 694.125
+ },
+ {
+  "iteration": 21,
+  "minutes": 20.5,
+  "win_rate_vs_pool": 0.578125,
+  "pool_size": 3,
+  "avg_moves": 684.640625
+ },
+ {
+  "iteration": 22,
+  "minutes": 21.5,
+  "win_rate_vs_pool": 0.5,
+  "pool_size": 3,
+  "avg_moves": 688.171875
+ },
+ {
+  "iteration": 23,
+  "minutes": 22.5,
+  "win_rate_vs_pool": 0.46875,
+  "pool_size": 3,
+  "avg_moves": 703.46875
+ },
+ {
+  "iteration": 24,
+  "minutes": 23.4,
+  "win_rate_vs_pool": 0.5625,
+  "pool_size": 3,
+  "avg_moves": 679.453125
+ },
+ {
+  "iteration": 25,
+  "minutes": 24.4,
+  "win_rate_vs_pool": 0.5,
+  "pool_size": 3,
+  "avg_moves": 687.109375
+ },
+ {
+  "iteration": 26,
+  "minutes": 25.3,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 3,
+  "avg_moves": 685.28125
+ },
+ {
+  "iteration": 27,
+  "minutes": 26.2,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 3,
+  "avg_moves": 675.96875
+ },
+ {
+  "iteration": 28,
+  "minutes": 27.1,
+  "win_rate_vs_pool": 0.65625,
+  "pool_size": 3,
+  "avg_moves": 686.875
+ },
+ {
+  "iteration": 29,
+  "minutes": 28.1,
+  "win_rate_vs_pool": 0.59375,
+  "pool_size": 3,
+  "avg_moves": 688.15625
+ },
+ {
+  "iteration": 30,
+  "minutes": 29.0,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 3,
+  "avg_moves": 687.0625
+ },
+ {
+  "iteration": 31,
+  "minutes": 30.0,
+  "win_rate_vs_pool": 0.671875,
+  "pool_size": 4,
+  "avg_moves": 691.609375
+ },
+ {
+  "iteration": 32,
+  "minutes": 30.9,
+  "win_rate_vs_pool": 0.640625,
+  "pool_size": 4,
+  "avg_moves": 694.796875
+ },
+ {
+  "iteration": 33,
+  "minutes": 31.9,
+  "win_rate_vs_pool": 0.515625,
+  "pool_size": 4,
+  "avg_moves": 680.734375
+ },
+ {
+  "iteration": 34,
+  "minutes": 32.9,
+  "win_rate_vs_pool": 0.515625,
+  "pool_size": 4,
+  "avg_moves": 695.046875
+ },
+ {
+  "iteration": 35,
+  "minutes": 33.8,
+  "win_rate_vs_pool": 0.671875,
+  "pool_size": 4,
+  "avg_moves": 693.78125
+ },
+ {
+  "iteration": 36,
+  "minutes": 34.7,
+  "win_rate_vs_pool": 0.703125,
+  "pool_size": 4,
+  "avg_moves": 683.671875
+ },
+ {
+  "iteration": 37,
+  "minutes": 35.7,
+  "win_rate_vs_pool": 0.5,
+  "pool_size": 4,
+  "avg_moves": 681.25
+ },
+ {
+  "iteration": 38,
+  "minutes": 36.6,
+  "win_rate_vs_pool": 0.546875,
+  "pool_size": 4,
+  "avg_moves": 695.21875
+ },
+ {
+  "iteration": 39,
+  "minutes": 37.5,
+  "win_rate_vs_pool": 0.78125,
+  "pool_size": 4,
+  "avg_moves": 683.0625
+ },
+ {
+  "iteration": 40,
+  "minutes": 38.5,
+  "win_rate_vs_pool": 0.71875,
+  "pool_size": 4,
+  "avg_moves": 697.96875
+ },
+ {
+  "iteration": 41,
+  "minutes": 39.5,
+  "win_rate_vs_pool": 0.6875,
+  "pool_size": 5,
+  "avg_moves": 704.9375
+ },
+ {
+  "iteration": 42,
+  "minutes": 40.5,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 5,
+  "avg_moves": 710.203125
+ },
+ {
+  "iteration": 43,
+  "minutes": 41.4,
+  "win_rate_vs_pool": 0.765625,
+  "pool_size": 5,
+  "avg_moves": 690.09375
+ },
+ {
+  "iteration": 44,
+  "minutes": 42.4,
+  "win_rate_vs_pool": 0.75,
+  "pool_size": 5,
+  "avg_moves": 689.734375
+ },
+ {
+  "iteration": 45,
+  "minutes": 43.3,
+  "win_rate_vs_pool": 0.609375,
+  "pool_size": 5,
+  "avg_moves": 684.46875
+ },
+ {
+  "iteration": 46,
+  "minutes": 44.3,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 5,
+  "avg_moves": 703.078125
+ },
+ {
+  "iteration": 47,
+  "minutes": 45.3,
+  "win_rate_vs_pool": 0.703125,
+  "pool_size": 5,
+  "avg_moves": 698.296875
+ },
+ {
+  "iteration": 48,
+  "minutes": 46.3,
+  "win_rate_vs_pool": 0.75,
+  "pool_size": 5,
+  "avg_moves": 692.0
+ },
+ {
+  "iteration": 49,
+  "minutes": 47.2,
+  "win_rate_vs_pool": 0.65625,
+  "pool_size": 5,
+  "avg_moves": 675.34375
+ },
+ {
+  "iteration": 50,
+  "minutes": 48.1,
+  "win_rate_vs_pool": 0.734375,
+  "pool_size": 5,
+  "avg_moves": 687.578125
+ },
+ {
+  "iteration": 51,
+  "minutes": 49.1,
+  "win_rate_vs_pool": 0.625,
+  "pool_size": 6,
+  "avg_moves": 672.109375
+ },
+ {
+  "iteration": 52,
+  "minutes": 50.0,
+  "win_rate_vs_pool": 0.5625,
+  "pool_size": 6,
+  "avg_moves": 689.328125
+ },
+ {
+  "iteration": 53,
+  "minutes": 50.9,
+  "win_rate_vs_pool": 0.59375,
+  "pool_size": 6,
+  "avg_moves": 687.828125
+ },
+ {
+  "iteration": 54,
+  "minutes": 51.9,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 6,
+  "avg_moves": 698.546875
+ },
+ {
+  "iteration": 55,
+  "minutes": 52.8,
+  "win_rate_vs_pool": 0.75,
+  "pool_size": 6,
+  "avg_moves": 693.875
+ },
+ {
+  "iteration": 56,
+  "minutes": 53.8,
+  "win_rate_vs_pool": 0.625,
+  "pool_size": 6,
+  "avg_moves": 676.046875
+ },
+ {
+  "iteration": 57,
+  "minutes": 54.9,
+  "win_rate_vs_pool": 0.46875,
+  "pool_size": 6,
+  "avg_moves": 713.890625
+ },
+ {
+  "iteration": 58,
+  "minutes": 55.8,
+  "win_rate_vs_pool": 0.46875,
+  "pool_size": 6,
+  "avg_moves": 688.578125
+ },
+ {
+  "iteration": 59,
+  "minutes": 56.8,
+  "win_rate_vs_pool": 0.65625,
+  "pool_size": 6,
+  "avg_moves": 681.25
+ },
+ {
+  "iteration": 60,
+  "minutes": 57.8,
+  "win_rate_vs_pool": 0.53125,
+  "pool_size": 6,
+  "avg_moves": 698.984375
+ },
+ {
+  "iteration": 61,
+  "minutes": 58.8,
+  "win_rate_vs_pool": 0.703125,
+  "pool_size": 7,
+  "avg_moves": 683.03125
+ },
+ {
+  "iteration": 62,
+  "minutes": 59.7,
+  "win_rate_vs_pool": 0.65625,
+  "pool_size": 7,
+  "avg_moves": 682.890625
+ },
+ {
+  "iteration": 63,
+  "minutes": 60.7,
+  "win_rate_vs_pool": 0.59375,
+  "pool_size": 7,
+  "avg_moves": 689.25
+ }
+]

@@ -1,5 +1,23 @@
 # reproduced_AlphaGo
 
+A reproduction of **AlphaGo** (Silver et al., 2016) on the **full 19×19 board**:
+supervised policy network on 9-dan games → self-play RL policy network →
+value network → MCTS, evaluated against GNU Go. Trained on one free Colab T4
+GPU in about 4.5 hours.
+
+| 19×19 result | Win rate |
+|---|---|
+| SL policy: expert moves predicted (held-out games) | 50.2% accuracy |
+| RL policy vs SL policy (200 games) | 58% |
+| RL policy vs GNU Go level 1 (20 games) | 70% |
+| AlphaGo MCTS vs GNU Go level 1 (12 games) | 42% |
+
+Code in `alphago19/`, notebook `AlphaGo19_Colab.ipynb`, results in
+`runs19/main/` and `results19/`. **Full write-up: [REPORT.md](REPORT.md)
+([PDF](Report.pdf)).** The rest of this README describes the earlier 7×7
+AlphaGo Zero study (`azgo/`).
+
+
 A small, from-scratch reproduction of the **AlphaGo Zero / AlphaZero** training
 method for the game of Go, written for an extra-credit project in
 AMS 560 / CSE 542 (Stony Brook University).
